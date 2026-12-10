@@ -5,17 +5,63 @@ services:
     volumes:
       - ./mysql/init:/docker-entrypoint-initdb.d
       - db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  primary:
+    image: mysql:8.0
+    container_name: lab5_primary
+    restart: unless-stopped
+    env_file: .env
+    ports:
+      - "127.0.0.1:3306:3306"
+    volumes:
+      - ./conf/primary.cnf:/etc/mysql/conf.d/primary.cnf:ro
+      - ./db/init:/docker-entrypoint-initdb.d
+      - primary_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  replica:
+    image: mysql:8.0
+    container_name: lab5_replica
+    restart: unless-stopped
+    env_file: .env
+    ports:
+      - "127.0.0.1:3309:3306"
+    volumes:
+      - ./conf/replica.cnf:/etc/mysql/conf.d/replica.cnf:ro
+      - replica_data:/var/lib/mysql
+    depends_on:
+      primary:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
 
   web:
     build: .
     env_file: .env
     depends_on:
-      - db
+      db:
+        condition: service_healthy
+      primary:
+        condition: service_healthy
     ports:
-      - "8080:80"
+      - "8082:80"
     volumes:
       - ./public:/var/www/html
       - ./src:/var/www/src
 
 volumes:
   db_data:
+  primary_data:
+  replica_data:

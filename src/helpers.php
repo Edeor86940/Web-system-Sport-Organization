@@ -47,7 +47,7 @@ function verify_csrf_or_419(): void
         return;
     }
 
-    $token = $_POST['csrf_token'] ?? ($_SERVER['HTTP_X_CSRF_TOKEN'] ?? '');
+    $token = $_POST['csrf_token'] ?? ($_POST['csrf'] ?? ($_SERVER['HTTP_X_CSRF_TOKEN'] ?? ''));
     $sessionToken = $_SESSION['csrf_token'] ?? '';
 
     if (
@@ -60,4 +60,35 @@ function verify_csrf_or_419(): void
         http_response_code(419);
         exit('419 Page Expired');
     }
+}
+
+function csrf_check(): void
+{
+    verify_csrf_or_419();
+}
+
+function v_login(string $login): ?string
+{
+    if (preg_match('/^[A-Za-z0-9_.@-]{3,64}$/', $login) !== 1) {
+        return null;
+    }
+
+    return $login;
+}
+
+function page_start(string $title = ''): void
+{
+    $safeTitle = h($title);
+    echo "<!DOCTYPE html>\n<html lang=\"uk\">\n<head>\n<meta charset=\"UTF-8\">\n<title>{$safeTitle}</title>\n</head>\n<body>\n";
+
+    foreach (take_flash() as $item) {
+        $type = h((string)($item['type'] ?? 'info'));
+        $text = h((string)($item['text'] ?? ''));
+        echo "<div class=\"flash flash-{$type}\">{$text}</div>\n";
+    }
+}
+
+function page_end(): void
+{
+    echo "\n</body>\n</html>";
 }

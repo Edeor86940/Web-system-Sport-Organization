@@ -89,6 +89,10 @@ $messages = take_flash();
         <?php if ($page < $pages): ?>
             <a href="?page=<?= $page + 1 ?>&q=<?= urlencode($q) ?>">Наступна &raquo;</a>
         <?php endif; ?>
+        <form action="reports.php" method="get" style="display:inline;">
+            <input type="hidden" name="q" value="<?= htmlspecialchars($q) ?>">
+            <button type="submit">Отримати звіт</button>
+        </form>
     </div>
     <br>
 </body>

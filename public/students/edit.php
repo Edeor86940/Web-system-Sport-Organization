@@ -71,37 +71,195 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <html lang="uk">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Редагувати студента</title>
     <style>
-        .err-text { color: red; font-size: 0.9em; margin-top: 3px; }
-        .form-group { margin-bottom: 15px; }
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 28px 16px;
+            background: #f4f6f9;
+            color: #111827;
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+            line-height: 1.5;
+        }
+
+        .page-wrap {
+            max-width: 520px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background: #ffffff;
+            border: 1px solid #e5e7eb;
+            border-radius: 14px;
+            padding: 28px 26px;
+            box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 4px 10px -6px rgba(15, 23, 42, 0.04);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 22px;
+        }
+
+        .card-header h1 {
+            margin: 0;
+            font-size: 1.35rem;
+            font-weight: 700;
+            color: #111827;
+        }
+
+        .id-badge {
+            display: inline-block;
+            padding: 3px 9px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            border-radius: 999px;
+            background: #eff6ff;
+            color: #1d4ed8;
+            border: 1px solid #bfdbfe;
+            white-space: nowrap;
+        }
+
+        .student-form {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .form-group label {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #374151;
+        }
+
+        .form-group input[type="text"],
+        .form-group input[type="date"] {
+            width: 100%;
+            padding: 10px 12px;
+            font-size: 0.95rem;
+            color: #111827;
+            background: #ffffff;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            outline: none;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .form-group input[type="text"]:focus,
+        .form-group input[type="date"]:focus {
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+        }
+
+        .err-text {
+            color: #dc2626;
+            font-size: 0.84rem;
+            font-weight: 500;
+            margin-top: 2px;
+        }
+
+        .form-actions {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-top: 8px;
+            padding-top: 16px;
+            border-top: 1px solid #f3f4f6;
+        }
+
+        .btn-primary {
+            padding: 10px 18px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: #ffffff;
+            background: #2563eb;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.15s ease, transform 0.05s ease;
+        }
+
+        .btn-primary:hover {
+            background: #1d4ed8;
+        }
+
+        .btn-primary:active {
+            transform: translateY(1px);
+        }
+
+        .back-link {
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: #4b5563;
+            text-decoration: none;
+            transition: color 0.15s ease;
+        }
+
+        .back-link:hover {
+            color: #2563eb;
+            text-decoration: underline;
+        }
     </style>
 </head>
 <body>
-    <h1>Редагувати студента</h1>
-
-    <form method="post" novalidate>
-        <?= csrf_field() ?>
-
-        <div class="form-group">
-            <label for="full_name">ПІБ студента</label><br>
-            <input type="text" id="full_name" name="full_name" value="<?= h($data['full_name']) ?>" required>
-            <?php if (isset($errors['full_name'])): ?>
-                <div class="err-text"><?= h($errors['full_name']) ?></div>
-            <?php endif; ?>
+<div class="page-wrap">
+    <div class="card">
+        <div class="card-header">
+            <h1>Редагувати студента</h1>
+            <span class="id-badge">#<?= (int)$id ?></span>
         </div>
 
-        <div class="form-group">
-            <label for="date_of_birth">Дата народження</label><br>
-            <input type="date" id="date_of_birth" name="date_of_birth" value="<?= h($data['date_of_birth']) ?>">
-            <?php if (isset($errors['date_of_birth'])): ?>
-                <div class="err-text"><?= h($errors['date_of_birth']) ?></div>
-            <?php endif; ?>
-        </div>
+        <form class="student-form" method="post" novalidate>
+            <?= csrf_field() ?>
 
-        <button type="submit">Зберегти зміни</button>
-    </form>
-    <br>
-    <a href="index.php">Назад до списку</a>
+            <div class="form-group">
+                <label for="full_name">ПІБ студента</label>
+                <input
+                    type="text"
+                    id="full_name"
+                    name="full_name"
+                    value="<?= h($data['full_name']) ?>"
+                    required
+                >
+                <?php if (isset($errors['full_name'])): ?>
+                    <div class="err-text"><?= h($errors['full_name']) ?></div>
+                <?php endif; ?>
+            </div>
+
+            <div class="form-group">
+                <label for="date_of_birth">Дата народження</label>
+                <input
+                    type="date"
+                    id="date_of_birth"
+                    name="date_of_birth"
+                    value="<?= h($data['date_of_birth']) ?>"
+                >
+                <?php if (isset($errors['date_of_birth'])): ?>
+                    <div class="err-text"><?= h($errors['date_of_birth']) ?></div>
+                <?php endif; ?>
+            </div>
+
+            <div class="form-actions">
+                <a href="index.php" class="back-link">&larr; Назад до списку</a>
+                <button type="submit" class="btn-primary">Зберегти зміни</button>
+            </div>
+        </form>
+    </div>
+</div>
 </body>
 </html>

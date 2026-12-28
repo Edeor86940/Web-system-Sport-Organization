@@ -1,4 +1,7 @@
 <?php
+
+declare(strict_types=1);
+
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
@@ -10,13 +13,17 @@ function h(?string $v): string
 
 function flash(string $type, string $text): void
 {
-    $_SESSION['flash'][] = ['type' => $type, 'text' => $text];
+    $_SESSION['flash'][] = [
+        'type' => $type,
+        'text' => $text,
+    ];
 }
 
 function take_flash(): array
 {
     $items = $_SESSION['flash'] ?? [];
     unset($_SESSION['flash']);
+
     return is_array($items) ? $items : [];
 }
 
@@ -91,4 +98,31 @@ function page_start(string $title = ''): void
 function page_end(): void
 {
     echo "\n</body>\n</html>";
+}
+
+function current_role(): string
+{
+    if (session_status() !== PHP_SESSION_ACTIVE) {
+        session_start();
+    }
+
+    if (empty($_SESSION['uid'])) {
+        return 'guest';
+    }
+
+    $role = strtolower(trim((string)($_SESSION['role'] ?? 'guest')));
+    return $role !== '' ? $role : 'guest';
+}
+
+function is_admin(): bool
+{
+    return !empty($_SESSION['uid']) && current_role() === 'admin';
+}
+
+function require_admin_or_403(): void
+{
+    if (!is_admin()) {
+        http_response_code(403);
+        exit('Доступ заборонено: дія доступна лише адміністратору.');
+    }
 }

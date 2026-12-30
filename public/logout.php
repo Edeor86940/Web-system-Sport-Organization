@@ -1,6 +1,10 @@
 <?php
-require_once __DIR__ . '/../src/db.php';
-require_once __DIR__ . '/../src/helpers.php';
+$baseDir = is_dir('/var/www/src')
+    ? '/var/www'
+    : (is_file(__DIR__ . '/src/db.php') ? __DIR__ : __DIR__ . '/..');
+
+require_once $baseDir . '/src/db.php';
+require_once $baseDir . '/src/helpers.php';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     verify_csrf_or_419();

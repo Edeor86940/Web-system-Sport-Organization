@@ -6,30 +6,31 @@ $baseDir = is_file(__DIR__ . '/../src/db.php')
 require_once $baseDir . '/src/db.php';
 require_once $baseDir . '/src/helpers.php';
 
-$pdo = db();
+$pdo          = db();
 $currentRole  = function_exists('current_role') ? (string)current_role() : (string)($_SESSION['role'] ?? 'guest');
 $currentLogin = (string)($_SESSION['login'] ?? '');
-$isAdmin = !empty($_SESSION['uid'])
+$isAdmin      = !empty($_SESSION['uid'])
     && strtolower($currentRole) === 'admin'
     && (function_exists('is_admin') ? (bool)is_admin() : true);
 
 $perPage = 10;
-$page = max(1, (int)($_GET['page'] ?? 1));
-$q    = trim((string)($_GET['q'] ?? ''));
-$likeQ = '%' . addcslashes($q, '%_\\') . '%';
+$page    = max(1, (int)($_GET['page'] ?? 1));
+$q       = trim((string)($_GET['q'] ?? ''));
+$likeQ   = '%' . addcslashes($q, '%_\\') . '%';
 
-$stmt = $pdo->prepare('SELECT COUNT(*) FROM Session WHERE date_of_session LIKE :q');
+$stmt = $pdo->prepare('SELECT COUNT(*) FROM `Session` WHERE date_of_session LIKE :q');
 $stmt->bindValue(':q', $likeQ, PDO::PARAM_STR);
 $stmt->execute();
 $total = (int)$stmt->fetchColumn();
+
 $pages = max(1, (int)ceil($total / $perPage));
 $page  = min($page, $pages);
 
 $stmt = $pdo->prepare(
     'SELECT s.session_id, s.date_of_session, c.full_name AS coach_name, st.full_name AS student_name
-     FROM Session s
-     LEFT JOIN Coachs c ON c.coach_id = s.coach_id
-     LEFT JOIN students st ON st.student_id = s.student_id
+     FROM `Session` s
+     LEFT JOIN `Coachs` c ON c.coach_id = s.coach_id
+     LEFT JOIN `students` st ON st.student_id = s.student_id
      WHERE s.date_of_session LIKE :q
      ORDER BY s.date_of_session DESC, s.session_id DESC
      LIMIT :limit OFFSET :offset'
@@ -41,7 +42,6 @@ $stmt->execute();
 $sessions = $stmt->fetchAll();
 
 $messages = function_exists('take_flash') ? take_flash() : [];
-?>
 ?>
 <!DOCTYPE html>
 <html lang="uk">
